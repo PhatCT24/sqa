@@ -9,7 +9,7 @@
     "allowSyntheticDefaultImports": true,
     "skipLibCheck": true,
     "typeRoots": ["./src/types", "./node_modules/@types"],
-    "types": ["node", "express"]
+    "types": ["node", "express", "jest"]
   },
   "include": ["src/**/*", "microservice/**/*"],
   "exclude": ["src/test.ts"]

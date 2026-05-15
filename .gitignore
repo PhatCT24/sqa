@@ -7,7 +7,7 @@ Thumbs.db
 !.env.example
 !.env.sample
 
-# Node.js / Next.js
+# Node.js / Frameworks
 node_modules/
 .next/
 dist/
@@ -33,9 +33,17 @@ env/
 .coverage.*
 htmlcov/
 
-# Appium / test artifacts
+# Logs & Test artifacts
+*.log
+jmeter.log
 appium_tests/screenshots/
 appium_tests/reports/
+unit_test_results.csv
+
+# Large or binary files
+*.pdf
+*.zip
+*.tar.gz
 
 # IDE / local editor state
 .idea/
@@ -43,8 +51,8 @@ appium_tests/reports/
 .gitnexus
 .claude
 
+# Project specific artifacts
 AGENTS.md 
 CLAUDE.md 
-
 /.claude
 /.gitnexus 

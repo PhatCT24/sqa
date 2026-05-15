@@ -1,0 +1,214 @@
+
+> be@1.0.0 test
+> jest --runInBand src/__tests__/user.service.integration.test.ts src/__tests__/flashcard.service.integration.test.ts
+
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /home/fat/Documents/sqa/backend/tsconfig.jest.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+FAIL src/__tests__/user.service.integration.test.ts
+  ● Console
+
+    console.log
+      [dotenv@17.2.2] injecting env (0) from .env.test -- tip: ⚙️  load multiple .env files with { path: ['.env.local', '.env'] }
+
+      at _log (node_modules/dotenv/lib/main.js:139:11)
+
+  ● [Integration] UserService.getAll › PROF-09: [BUG-1] getAll page=0 — DB nhận offset âm → error hoặc kết quả sai
+
+    error: OFFSET must not be negative
+
+      66 |         params.push(limit, offset);
+      67 |
+    > 68 |         const result = await query(queryText, params);
+         |                        ^
+      69 |
+      70 |         // ===== QUERY COUNT =====
+      71 |         const countQuery = `
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.getAll (src/services/user.service.ts:68:24)
+      at Object.<anonymous> (src/__tests__/user.service.integration.test.ts:120:20)
+
+  ● [Integration] UserService.getAll › PROF-10: [BUG-1] getAll page=-1 — offset=-24 → DB error
+
+    error: OFFSET must not be negative
+
+      66 |         params.push(limit, offset);
+      67 |
+    > 68 |         const result = await query(queryText, params);
+         |                        ^
+      69 |
+      70 |         // ===== QUERY COUNT =====
+      71 |         const countQuery = `
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.getAll (src/services/user.service.ts:68:24)
+      at Object.<anonymous> (src/__tests__/user.service.integration.test.ts:126:20)
+
+  ● [Integration] UserService.update › PROF-25: [BUG-2] update birthday to null should clear it (COALESCE prevents this)
+
+    expect(received).toBeNull()
+
+    Received: 1999-12-31T17:00:00.000Z
+
+      247 |     const updated = await UserService.update(testUserId, { birthday: null as any });
+      248 |     // BUG: COALESCE(NULL, birthday) = birthday → birthday vẫn giữ giá trị cũ
+    > 249 |     expect(updated.birthday).toBeNull(); // FAIL: birthday vẫn = '2000-01-01'
+          |                              ^
+      250 |   });
+      251 |
+      252 |   // ★ BUG-3: password_hash lưu plaintext
+
+      at Object.<anonymous> (src/__tests__/user.service.integration.test.ts:249:30)
+
+  ● [Integration] UserService.update › PROF-26: [BUG-3] update password_hash should hash before storing (stores plaintext)
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "newpassword123"
+
+      258 |     );
+      259 |     // BUG: password lưu plaintext, không qua bcrypt.hash()
+    > 260 |     expect(verify.rows[0].password_hash).not.toBe('newpassword123'); // FAIL: đúng là plaintext
+          |                                              ^
+      261 |   });
+      262 |
+      263 |   test('PROF-27: update non-existent user throws USER_NOT_FOUND', async () => {
+
+      at Object.<anonymous> (src/__tests__/user.service.integration.test.ts:260:46)
+
+FAIL src/__tests__/flashcard.service.integration.test.ts
+  ● Console
+
+    console.log
+      [dotenv@17.2.2] injecting env (0) from .env.test -- tip: 🔐 prevent committing .env to code: https://dotenvx.com/precommit
+
+      at _log (node_modules/dotenv/lib/main.js:139:11)
+
+    console.error
+      Lỗi khi thêm flashcard: error: insert or update on table "flashcard" violates foreign key constraint "flashcard_flashcard_deck_id_fkey"
+          at /home/fat/Documents/sqa/backend/node_modules/pg/lib/client.js:545:17
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at Object.add (/home/fat/Documents/sqa/backend/src/services/flashcard.service.ts:18:22)
+          at Object.<anonymous> (/home/fat/Documents/sqa/backend/src/__tests__/flashcard.service.integration.test.ts:184:20) {
+        length: 303,
+        severity: 'ERROR',
+        code: '23503',
+        detail: 'Key (flashcard_deck_id)=(9999999) is not present in table "flashcard_deck".',
+        hint: undefined,
+        position: undefined,
+        internalPosition: undefined,
+        internalQuery: undefined,
+        where: undefined,
+        schema: 'public',
+        table: 'flashcard',
+        column: undefined,
+        dataType: undefined,
+        constraint: 'flashcard_flashcard_deck_id_fkey',
+        file: 'ri_triggers.c',
+        line: '2596',
+        routine: 'ri_ReportViolation'
+      }
+
+      25 |       return result.rows[0];
+      26 |     } catch (error) {
+    > 27 |       console.error("Lỗi khi thêm flashcard:", error);
+         |               ^
+      28 |       return null;
+      29 |     } finally {
+      30 |       client.release();
+
+      at Object.error [as add] (src/services/flashcard.service.ts:27:15)
+      at Object.<anonymous> (src/__tests__/flashcard.service.integration.test.ts:184:20)
+
+  ● [Integration] FlashcardService.update › FC-12: [BUG-4] update should reject malicious key names (SQL injection)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /syntax error/i
+    Received string:      "syntax error at or near \";\""
+
+      236 |     } catch (e: any) {
+      237 |       // Nếu throw error → OK, nhưng không được là lỗi cú pháp SQL do bị SQL Injection
+    > 238 |       expect(e.message).not.toMatch(/syntax error/i);
+          |                             ^
+      239 |     }
+      240 |     // Verify table vẫn tồn tại
+      241 |     const verify = await testPool.query('SELECT COUNT(*) FROM flashcard');
+
+      at Object.<anonymous> (src/__tests__/flashcard.service.integration.test.ts:238:29)
+
+  ● [Integration] FlashcardDeckService › FC-26: [BUG-6] deck getAll — COMMIT without BEGIN vẫn hoạt động nhưng sai logic
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      435 |     
+      436 |     if (hasCommit) {
+    > 437 |       expect(hasBegin).toBe(true);
+          |                        ^
+      438 |     }
+      439 |     spy.mockRestore();
+      440 |
+
+      at Object.<anonymous> (src/__tests__/flashcard.service.integration.test.ts:437:24)
+
+  ● [Integration] FlashcardDeckService › FC-27: [BUG-7] deck getAll — data và count có thể inconsistent
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: "SELECT flashcard_deck_id, title, description, created_at
+             FROM flashcard_deck
+             ORDER BY created_at DESC
+             LIMIT $1 OFFSET $2", [11, 0]
+
+      451 |     
+      452 |     // Nếu dùng client đúng chuẩn transaction, thì pool.query không nên được gọi trực tiếp ở giữa
+    > 453 |     expect(spy).not.toHaveBeenCalled();
+          |                     ^
+      454 |     spy.mockRestore();
+      455 |
+      456 |     expect(result).not.toBeNull();
+
+      at Object.<anonymous> (src/__tests__/flashcard.service.integration.test.ts:453:21)
+
+  ● [Integration] FlashcardDeckService › FC-28: [BUG-8] deck getById should not console.log sensitive data
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: {"RowCtor": null, "_parsers": [[Function parseInteger], [Function noParse], [Function noParse], [Function noParse], [Function parseDate], [Function noParse], [Function parseInteger]], "_prebuiltEmptyResultObject": {"back": null, "created_at": null, "example": null, "flashcard_deck_id": null, "flashcard_id": null, "front": null, "status": null}, "_types": {"_types": {"arrayParser": {"create": [Function create]}, "builtins": {"ABSTIME": 702, "ACLITEM": 1033, "BIT": 1560, "BOOL": 16, "BPCHAR": 1042, "BYTEA": 17, "CHAR": 18, "CID": 29, "CIDR": 650, "CIRCLE": 718, "DATE": 1082, "FLOAT4": 700, "FLOAT8": 701, "GTSVECTOR": 3642, "INET": 869, "INT2": 21, "INT4": 23, "INT8": 20, "INTERVAL": 1186, "JSON": 114, "JSONB": 3802, "MACADDR": 829, "MACADDR8": 774, "MONEY": 790, "NUMERIC": 1700, "OID": 26, "PATH": 602, "PG_DEPENDENCIES": 3402, "PG_LSN": 3220, "PG_NDISTINCT": 3361, "PG_NODE_TREE": 194, "POLYGON": 604, "REFCURSOR": 1790, "REGCLASS": 2205, "REGCONFIG": 3734, "REGDICTIONARY": 3769, "REGNAMESPACE": 4089, "REGOPER": 2203, "REGOPERATOR": 2204, "REGPROC": 24, "REGPROCEDURE": 2202, "REGROLE": 4096, "REGTYPE": 2206, "RELTIME": 703, "SMGR": 210, "TEXT": 25, "TID": 27, "TIME": 1083, "TIMESTAMP": 1114, "TIMESTAMPTZ": 1184, "TIMETZ": 1266, "TINTERVAL": 704, "TSQUERY": 3615, "TSVECTOR": 3614, "TXID_SNAPSHOT": 2970, "UUID": 2950, "VARBIT": 1562, "VARCHAR": 1043, "XID": 28, "XML": 142}, "getTypeParser": [Function getTypeParser], "setTypeParser": [Function setTypeParser]}, "binary": {}, "text": {}}, "command": "SELECT", "fields": [{"columnID": 1, "dataTypeID": 23, "dataTypeModifier": -1, "dataTypeSize": 4, "format": "text", "name": "flashcard_id", "tableID": 16658}, {"columnID": 2, "dataTypeID": 25, "dataTypeModifier": -1, "dataTypeSize": -1, "format": "text", "name": "front", "tableID": 16658}, {"columnID": 3, "dataTypeID": 25, "dataTypeModifier": -1, "dataTypeSize": -1, "format": "text", "name": "back", "tableID": 16658}, {"columnID": 4, "dataTypeID": 25, "dataTypeModifier": -1, "dataTypeSize": -1, "format": "text", "name": "example", "tableID": 16658}, {"columnID": 5, "dataTypeID": 1184, "dataTypeModifier": -1, "dataTypeSize": 8, "format": "text", "name": "created_at", "tableID": 16658}, {"columnID": 6, "dataTypeID": 16484, "dataTypeModifier": -1, "dataTypeSize": 4, "format": "text", "name": "status", "tableID": 16658}, {"columnID": 7, "dataTypeID": 23, "dataTypeModifier": -1, "dataTypeSize": 4, "format": "text", "name": "flashcard_deck_id", "tableID": 16658}], "oid": null, "rowAsArray": false, "rowCount": 8, "rows": [{"back": "New Back", "created_at": 2026-05-15T18:09:13.321Z, "example": "Example 0", "flashcard_deck_id": 69, "flashcard_id": 1242, "front": "New Front", "status": "pending"}, {"back": "Back 1", "created_at": 2026-05-15T18:09:13.323Z, "example": "Example 1", "flashcard_deck_id": 69, "flashcard_id": 1243, "front": "Front 1", "status": "pending"}, {"back": "Back 2", "created_at": 2026-05-15T18:09:13.325Z, "example": "Example 2", "flashcard_deck_id": 69, "flashcard_id": 1244, "front": "Front 2", "status": "pending"}, {"back": "Back 3", "created_at": 2026-05-15T18:09:13.327Z, "example": "Example 3", "flashcard_deck_id": 69, "flashcard_id": 1245, "front": "Front 3", "status": "done"}, {"back": "Back 4", "created_at": 2026-05-15T18:09:13.329Z, "example": "Example 4", "flashcard_deck_id": 69, "flashcard_id": 1246, "front": "Front 4", "status": "done"}, {"back": "Táo", "created_at": 2026-05-15T18:09:13.338Z, "example": "I eat an apple", "flashcard_deck_id": 69, "flashcard_id": 1247, "front": "Apple", "status": "pending"}, {"back": "B", "created_at": 2026-05-15T18:09:13.770Z, "example": "", "flashcard_deck_id": 69, "flashcard_id": 1449, "front": "A", "status": "pending"}, {"back": null, "created_at": 2026-05-15T18:09:13.788Z, "example": null, "flashcard_deck_id": 69, "flashcard_id": 1451, "front": "Hello", "status": "pending"}]}
+
+      466 |     await FlashcardDeckService.getById(testDeckId);
+      467 |     // BUG: console.log(result) được gọi → leak data
+    > 468 |     expect(consoleSpy).not.toHaveBeenCalled(); // FAIL: console.log ĐÃ gọi
+          |                            ^
+      469 |     consoleSpy.mockRestore();
+      470 |   });
+      471 |
+
+      at Object.<anonymous> (src/__tests__/flashcard.service.integration.test.ts:468:28)
+
+---------------------------|---------|----------|---------|---------|---------------------
+File                       | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s   
+---------------------------|---------|----------|---------|---------|---------------------
+All files                  |   85.48 |    72.72 |   93.33 |   85.59 |                     
+ flashcard.deck.service.ts |   63.26 |    33.33 |      80 |   64.58 | 35-37,80-82,101-120 
+ flashcard.service.ts      |     100 |       75 |     100 |     100 | 65-96               
+ user.service.ts           |     100 |      100 |     100 |     100 |                     
+---------------------------|---------|----------|---------|---------|---------------------
+Test Suites: 2 failed, 2 total
+Tests:       8 failed, 52 passed, 60 total
+Snapshots:   0 total
+Time:        2.819 s, estimated 3 s
+Ran all test suites matching /src\/__tests__\/user.service.integration.test.ts|src\/__tests__\/flashcard.service.integration.test.ts/i.
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.

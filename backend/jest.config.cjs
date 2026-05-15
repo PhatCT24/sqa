@@ -2,7 +2,7 @@ module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   rootDir: '.',
-  roots: ['<rootDir>/../tests/unit'],
+  roots: ['<rootDir>/../tests/unit', '<rootDir>/src/__tests__'],
   setupFiles: ['<rootDir>/../tests/unit/setup/env.ts'],
   testPathIgnorePatterns: ['/node_modules/', 'chat-mini.utils.test.ts'],
   testMatch: ['**/*.test.ts'],

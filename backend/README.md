@@ -59,8 +59,6 @@ Dưới đây là các mã trạng thái HTTP quy ước:
 500 : Lỗi server
 ```
 ## Tài khoản admin
-email: admin@example.com, pass: admin123
-
 
 ## Microservice
 ```bash
